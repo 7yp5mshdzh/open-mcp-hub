@@ -1,4 +1,12 @@
-data/
+datadata/
+logs/
+toolpack/*.zip
+toolpack/manifest.json
+*.pyc
+__pycache__/
+.venv/
+.DS_Store
+/
 __pycache__/
 *.pyc
 logs/
