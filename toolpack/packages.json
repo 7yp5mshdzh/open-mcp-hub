@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "description": "Tool package specs. Add your own local CLI / browser bridge entries here; no binaries are shipped in this repository.",
+  "packages": [
+    {
+      "id": "example-cli",
+      "name": "Example CLI Tool Package",
+      "file": "example-cli.zip",
+      "platforms": ["win32-x64", "darwin-arm64", "darwin-x64", "linux-x64"],
+      "binary_name": "example-cli",
+      "source_dir": "",
+      "install_hint": "Unzip and run install.py; perform any account authorization yourself. The Hub never distributes personal credentials.",
+      "verify_command": "example-cli --version",
+      "required_by": ["demo.browser.task", "demo.notify"],
+      "notes": "Placeholder specification. Set source_dir to a real directory before running build_toolpack.py."
+    }
+  ]
+}
