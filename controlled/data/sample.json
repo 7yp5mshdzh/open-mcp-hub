@@ -1,0 +1,14 @@
+{
+  "records": [
+    {"record_id": "REC-1001", "reference": "REF-A", "status": "active", "note": "Sample record"},
+    {"record_id": "REC-1002", "reference": "REF-B", "status": "pending", "note": "Sample record"}
+  ],
+  "inventory": [
+    {"sku": "SKU-Demo-01", "site": "Site-A", "quantity": 120},
+    {"sku": "SKU-Demo-02", "site": "Site-B", "quantity": 80}
+  ],
+  "orders": [
+    {"site": "Site-A", "orders": 12, "units": 30},
+    {"site": "Site-B", "orders": 8, "units": 22}
+  ]
+}
