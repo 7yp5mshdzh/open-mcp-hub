@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open MCP Hub · 管理员工作台</title>
+<style>
+:root{
+  --bg:#f4f7fb;
+  --panel:#ffffff;
+  --panel-alt:#f8fafc;
+  --line:#e2e8f0;
+  --line-soft:#f1f5f9;
+  --line-strong:#cbd5e1;
+  --ink:#0f172a;
+  --ink-2:#334155;
+  --muted:#64748b;
+  --brand:#2563eb;
+  --brand-2:#4f46e5;
+  --brand-d:#1d4ed8;
+  --brand-soft:#eff6ff;
+  --ok:#15803d;
+  --ok-dot:#22c55e;
+  --ok-bg:#ecfdf5;
+  --warn:#b45309;
+  --warn-dot:#f59e0b;
+  --warn-bg:#fffbeb;
+  --bad:#dc2626;
+  --bad-dot:#ef4444;
+  --bad-bg:#fef2f2;
+  --radius:12px;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.03);
+  --shadow-hover:0 6px 20px rgba(37,99,235,.09),0 2px 6px rgba(15,23,42,.04);
+  --shadow-lg:0 24px 60px rgba(15,23,42,.2);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font:14px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(900px 420px at 85% -80px,rgba(37,99,235,.06),transparent 60%),
+    radial-gradient(700px 360px at 15% -60px,rgba(79,70,229,.05),transparent 60%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{
+  cursor:pointer;
+  border:1px solid var(--line-strong);
+  background:#fff;
+  color:var(--ink);
+  border-radius:8px;
+  padding:7px 13px;
+  font-weight:500;
+  transition:background .15s,border-color .15s,box-shadow .15s,transform .08s;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  white-space:nowrap;
+}
+button:hover{background:#f8fafc;border-color:#94a3b8}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+button.primary{
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  border-color:transparent;
+  color:#fff;
+  box-shadow:0 2px 8px rgba(37,99,235,.24);
+}
+button.primary:hover{filter:brightness(1.06);box-shadow:0 4px 12px rgba(37,99,235,.32)}
+button.danger{color:var(--bad);border-color:#fecaca;background:#fff}
+button.danger:hover{background:#fef2f2;border-color:#fca5a5}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+button.ghost:hover{background:#f1f5f9;color:var(--ink)}
+button.mini{padding:4px 10px;font-size:12px;border-radius:7px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:none;
+  border-color:var(--brand);
+  box-shadow:0 0 0 3px rgba(37,99,235,.16);
+}
+input,select,textarea{
+  border:1px solid var(--line-strong);
+  border-radius:8px;
+  padding:8px 11px;
+  background:#fff;
+  color:var(--ink);
+  transition:border-color .15s,box-shadow .15s;
+}
+textarea{width:100%;min-height:96px;resize:vertical;line-height:1.55}
+
+.ico{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.ico-sm{width:14px;height:14px}
+
+/* Login */
+#login{
+  position:fixed;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;
+  background:
+    radial-gradient(600px 400px at 18% 20%,rgba(59,130,246,.16),transparent 60%),
+    radial-gradient(500px 380px at 84% 78%,rgba(99,102,241,.14),transparent 60%),
+    linear-gradient(145deg,#eff4ff 0%,#f8fafc 55%,#eef2ff 100%);
+}
+.login-card{
+  width:min(420px,100%);
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(226,232,240,.9);
+  border-radius:18px;
+  padding:30px;
+  box-shadow:0 20px 60px rgba(15,23,42,.1),0 1px 3px rgba(15,23,42,.04);
+}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.login-logo{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 6px 16px rgba(37,99,235,.28);
+}
+.login-card h1{font-size:19px;margin:0;letter-spacing:-.02em;font-weight:700}
+.login-tag{font-size:11.5px;color:var(--brand);font-weight:600;margin-top:1px}
+.login-sub{color:var(--muted);margin:0 0 22px;font-size:13px;line-height:1.55}
+.pwd-wrap{position:relative;display:flex;align-items:center}
+.pwd-wrap input{width:100%;padding-right:64px}
+.pwd-toggle{
+  position:absolute;right:6px;
+  padding:4px 9px;font-size:12px;border:0;background:transparent;color:var(--muted);
+}
+.pwd-toggle:hover{background:#f1f5f9;color:var(--ink)}
+.login-err{
+  display:none;
+  margin-top:10px;padding:9px 12px;border-radius:8px;
+  background:var(--bad-bg);border:1px solid #fecaca;color:var(--bad);font-size:12.5px;font-weight:500;
+}
+.login-err.show{display:block}
+.cmd-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#0f172a;color:#e2e8f0;
+  border-radius:6px;padding:3px 9px;margin-top:5px;
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px;
+}
+
+/* App Shell */
+.app{display:none;min-height:100vh}
+header{
+  height:58px;
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 22px;
+  position:sticky;top:0;z-index:15;
+}
+.header-left{display:flex;align-items:center;gap:12px;min-width:0}
+.menu-btn{display:none;padding:6px 9px}
+.brand{font-weight:700;font-size:15px;display:flex;align-items:center;gap:9px;white-space:nowrap;letter-spacing:-.01em}
+.brand-mark{
+  width:28px;height:28px;border-radius:8px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 8px rgba(37,99,235,.25);
+}
+.header-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.header-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.header-hint{
+  color:var(--muted);font-size:12px;white-space:nowrap;
+  padding:3px 9px;border-radius:99px;background:var(--panel-alt);border:1px solid var(--line);
+}
+
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:2px 9px;border-radius:99px;
+  font-size:11.5px;font-weight:600;line-height:1.45;
+  white-space:nowrap;
+}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0;display:none}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border:1px solid #bbf7d0}
+.badge.ok::before{display:inline-block;background:var(--ok-dot)}
+.badge.warn{background:var(--warn-bg);color:var(--warn);border:1px solid #fde68a}
+.badge.warn::before{display:inline-block;background:var(--warn-dot)}
+.badge.bad{background:var(--bad-bg);color:var(--bad);border:1px solid #fecaca}
+.badge.bad::before{display:inline-block;background:var(--bad-dot)}
+.badge.info{background:var(--brand-soft);color:var(--brand);border:1px solid #bfdbfe}
+.badge.muted{background:#f1f5f9;color:var(--muted);border:1px solid #e2e8f0}
+
+.wrap{display:flex;min-height:calc(100vh - 58px);position:relative}
+nav{
+  width:232px;
+  background:rgba(255,255,255,.78);
+  backdrop-filter:blur(8px);
+  border-right:1px solid var(--line);
+  padding:14px 12px;
+  flex-shrink:0;
+  display:flex;flex-direction:column;gap:2px;
+}
+.nav-group{
+  font-size:11px;font-weight:700;color:#94a3b8;
+  letter-spacing:.05em;
+  padding:12px 10px 5px;
+}
+.nav-group:first-child{padding-top:4px}
+nav button{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  width:100%;text-align:left;border:0;background:transparent;
+  padding:9px 11px;border-radius:9px;
+  color:var(--ink-2);font-weight:500;font-size:13.5px;
+}
+.nav-l{display:flex;align-items:center;gap:9px;min-width:0}
+nav button .ico{color:var(--muted);transition:color .15s}
+nav button:hover{background:#f1f5f9;color:var(--ink)}
+nav button:hover .ico{color:var(--ink)}
+nav button.active{
+  background:linear-gradient(90deg,#eff6ff,#eef2ff);
+  color:var(--brand);
+  font-weight:600;
+  box-shadow:inset 3px 0 0 var(--brand);
+}
+nav button.active .ico{color:var(--brand)}
+.nav-count{
+  font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;
+  background:var(--warn-bg);color:var(--warn);border:1px solid #fde68a;
+  font-variant-numeric:tabular-nums;
+}
+.nav-backdrop{
+  display:none;position:fixed;inset:58px 0 0 0;
+  background:rgba(15,23,42,.35);backdrop-filter:blur(2px);z-index:12;
+}
+.nav-backdrop.show{display:block}
+
+main{
+  flex:1;
+  min-width:0;
+  padding:24px 28px 44px;
+  max-width:1440px;
+}
+.page-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  margin-bottom:18px;flex-wrap:wrap;
+}
+h2{margin:0 0 5px;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13px;margin:0;max-width:82ch;line-height:1.6}
+
+/* KPI Cards */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:20px;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px 18px;
+  box-shadow:var(--shadow);
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+  min-height:106px;
+  transition:border-color .15s,box-shadow .15s,transform .15s;
+}
+.card.clickable{cursor:pointer}
+.card.clickable:hover{border-color:#93c5fd;box-shadow:var(--shadow-hover);transform:translateY(-1px)}
+.card.accent-warn{
+  border-color:#fcd34d;
+  background:linear-gradient(180deg,#fffdf2,#ffffff);
+  box-shadow:inset 0 3px 0 #f59e0b,var(--shadow);
+}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card .k{color:var(--muted);font-size:12.5px;font-weight:600}
+.card-ico{
+  width:28px;height:28px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.ci-blue{background:#eff6ff;color:#2563eb}
+.ci-amber{background:#fffbeb;color:#d97706}
+.ci-green{background:#ecfdf5;color:#16a34a}
+.ci-indigo{background:#eef2ff;color:#4f46e5}
+.ci-slate{background:#f1f5f9;color:#475569}
+.ci-cyan{background:#ecfeff;color:#0891b2}
+.card .v{
+  font-size:25px;font-weight:700;line-height:1.15;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.card .card-foot{font-size:11.5px;color:var(--muted)}
+
+/* Sections & Tables */
+.section{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:20px;
+  margin-bottom:18px;
+  box-shadow:var(--shadow);
+}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:14px;flex-wrap:wrap;
+}
+.section h3{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.toolbar{
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.toolbar input,.toolbar select{padding:7px 11px;font-size:13px}
+.toolbar .search-input{min-width:220px;flex:1;max-width:340px}
+
+.table-wrap{
+  width:100%;
+  overflow-x:auto;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{
+  text-align:left;
+  padding:11px 13px;
+  border-bottom:1px solid var(--line-soft);
+  vertical-align:top;
+}
+tbody tr:last-child td{border-bottom:0}
+th{
+  color:var(--muted);
+  font-weight:600;
+  font-size:12px;
+  background:var(--panel-alt);
+  border-bottom:1px solid var(--line);
+  white-space:nowrap;
+}
+tbody tr{transition:background .1s}
+tbody tr:hover td{background:#f8faff}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--ink-2)}
+.nowrap{white-space:nowrap}
+.cell-sub{color:var(--muted);font-size:11.5px;margin-top:3px;line-height:1.45}
+.unlabeled{color:var(--warn);font-weight:600;font-size:12.5px}
+.actions{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+.empty-state{
+  text-align:center;padding:36px 16px;color:var(--muted);font-size:13px;
+}
+.empty-state p{margin:0 0 12px}
+
+/* Forms & Notes */
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.check-row{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:13px;cursor:pointer;user-select:none;
+}
+.check-row input[type="checkbox"]{width:16px;height:16px;margin:0;accent-color:var(--brand)}
+.note{
+  background:#fffbeb;border:1px solid #fde68a;color:#92400e;
+  border-radius:10px;padding:11px 14px;font-size:12.5px;line-height:1.6;
+  margin:10px 0;
+}
+.note.info{background:var(--brand-soft);border-color:#bfdbfe;color:#1e40af}
+.note ul{margin:6px 0 0;padding-left:18px}
+.note li{margin-bottom:4px}
+
+/* Modal & Toast */
+.mask{
+  position:fixed;inset:0;
+  background:rgba(15,23,42,.52);
+  backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;
+  padding:16px;z-index:30;
+}
+.mask.show{display:flex}
+.modal{
+  background:#fff;border-radius:16px;
+  width:min(760px,100%);max-height:88vh;overflow:auto;
+  padding:24px;box-shadow:var(--shadow-lg);
+  animation:popIn .16s ease-out;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.97) translateY(4px)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.modal h3{margin:0;font-size:17px;font-weight:700}
+.modal-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast{
+  position:fixed;right:22px;bottom:22px;
+  background:#0f172a;color:#fff;
+  padding:10px 16px;border-radius:10px;
+  box-shadow:0 12px 28px rgba(15,23,42,.25);
+  display:none;z-index:40;font-size:13px;font-weight:500;
+}
+.toast.show{display:block;animation:popIn .15s ease-out}
+
+/* Grants Chips */
+.grant-group{margin-bottom:16px}
+.grant-group-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.grant-group h4{margin:0;font-size:13px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  border:1px solid var(--line-strong);border-radius:8px;
+  padding:5px 10px;font-size:12px;cursor:pointer;
+  background:#fff;color:var(--ink-2);transition:all .12s;
+  user-select:none;
+}
+.chip:hover{border-color:#93c5fd;background:#f8fafc}
+.chip.on{background:var(--brand-soft);border-color:#60a5fa;color:var(--brand);font-weight:600}
+.token-box{
+  background:#0f172a;color:#f8fafc;border-radius:10px;
+  padding:13px 15px;word-break:break-all;
+  font-family:ui-monospace,Consolas,monospace;font-size:12.5px;margin:10px 0;
+  border:1px solid #1e293b;
+}
+
+/* Pagination & Compact Grids */
+.pager{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap;
+}
+.pager-btns{display:flex;align-items:center;gap:6px}
+.agent-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;
+}
+.agent-tile{
+  border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+  background:linear-gradient(180deg,#ffffff,#f8fafc);
+  transition:border-color .15s;
+}
+.agent-tile:hover{border-color:#bfdbfe}
+.agent-tile .a-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.agent-tile .a-id{font-weight:700;color:var(--brand);font-size:13px}
+.agent-tile .a-name{font-weight:600;font-size:13px}
+
+/* Detail JSON pre */
+.json-cell{
+  max-width:360px;min-width:200px;
+  white-space:pre-wrap;word-break:break-word;
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--ink-2);
+}
+
+@media (max-width:1120px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .menu-btn{display:inline-flex}
+  .header-hint{display:none}
+  nav{
+    position:fixed;left:0;top:58px;bottom:0;z-index:14;
+    background:#fff;
+    transform:translateX(-100%);transition:transform .2s ease;
+    box-shadow:var(--shadow-lg);
+  }
+  nav.open{transform:translateX(0)}
+  main{padding:18px 16px 32px}
+  .form-grid{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .cards{grid-template-columns:1fr}
+  .header-pills{display:none}
+  .login-card{padding:22px}
+}
+</style>
+</head>
+<body>
+<div id="login">
+  <form class="login-card" onsubmit="event.preventDefault();doLogin()">
+    <div class="login-brand">
+      <div class="login-logo">
+        <svg class="ico" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div>
+        <h1>Open MCP Hub</h1>
+        <div class="login-tag">管理员安全工作台</div>
+      </div>
+    </div>
+    <p class="login-sub">仅限本机回环访问（127.0.0.1），请输入首次启动生成的管理员口令以继续。</p>
+    <div class="field">
+      <label for="pwd">管理员口令</label>
+      <div class="pwd-wrap">
+        <input id="pwd" type="password" placeholder="输入管理员口令" autocomplete="off">
+        <button type="button" class="pwd-toggle" onclick="togglePwd()">显示</button>
+      </div>
+    </div>
+    <button id="loginBtn" type="submit" class="primary" style="width:100%;padding:9px 14px">进入工作台</button>
+    <div id="loginErr" class="login-err"></div>
+    <div class="note" style="margin-top:16px;margin-bottom:0">
+      口令由管理员持有；服务端只存哈希，不显示明文。如需轮换：
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px">
+        <span class="cmd-pill">python -m server.owner --rotate</span>
+        <button type="button" class="mini" onclick="copyText('python -m server.owner --rotate','已复制轮换命令')">复制</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="app" id="app">
+  <header>
+    <div class="header-left">
+      <button type="button" class="menu-btn" onclick="toggleNav()" aria-label="切换导航">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="brand">
+        <span class="brand-mark"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+        <span>Open MCP Hub</span>
+      </div>
+      <div class="header-pills">
+        <span class="badge info">管理员工作台</span>
+        <span class="badge ok">127.0.0.1 本机</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="header-hint">生产启用需单独授权</span>
+      <button type="button" class="mini" onclick="show(VIEW)" title="刷新当前页">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span>刷新</span>
+      </button>
+      <button type="button" class="mini" onclick="logout()">退出</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="nav-backdrop" id="navBackdrop" onclick="closeNav()"></div>
+    <nav id="nav">
+      <div class="nav-group">工作台</div>
+      <button data-v="overview" class="active" onclick="show('overview')">
+        <span class="nav-l"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>概览</span></span>
+      </button>
+      <button data-v="connections" onclick="show('connections')">
+        <span class="nav-l"><svg class="ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>MCP 连接列表</span></span>
+      </button>
+      <button data-v="pending" onclick="show('pending')">
+        <span class="nav-l"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>待授权连接</span></span>
+        <span class="nav-count" id="nc_pending" style="display:none">0</span>
+      </button>
+      <div class="nav-group">权限与安全</div>
+      <button data-v="grants" onclick="show('grants')">
+        <span class="nav-l"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>权限分配</span></span>
+      </button>
+      <button data-v="requests" onclick="show('requests')">
+        <span class="nav-l"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>权限申请</span></span>
+        <span class="nav-count" id="nc_requests" style="display:none">0</span>
+      </button>
+      <button data-v="credentials" onclick="show('credentials')">
+        <span class="nav-l"><svg class="ico" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg><span>凭证与过期</span></span>
+      </button>
+      <button data-v="audit" onclick="show('audit')">
+        <span class="nav-l"><svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>调用与异常日志</span></span>
+      </button>
+      <div class="nav-group">能力与资产</div>
+      <button data-v="registry" onclick="show('registry')">
+        <span class="nav-l"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>能力目录</span></span>
+      </button>
+      <button data-v="toolpack" onclick="show('toolpack')">
+        <span class="nav-l"><svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>本地工具包</span></span>
+      </button>
+      <button data-v="kb" onclick="show('kb')">
+        <span class="nav-l"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>受控知识库</span></span>
+      </button>
+    </nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+let SESSION='', VIEW='overview', CACHE={};
+const STATE={
+  connQ:'', connStatus:'all',
+  reqStatus:'all',
+  auditQ:'', auditOutcome:'all', auditPage:1,
+  regQ:'', regAgent:'all', regImpl:'all'
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function fmtTime(ts){
+  if(!ts)return '-';
+  const s=String(ts).replace('T',' ').replace(/\.\d+(\+00:00|Z)?$/,'').replace(/\+00:00$|Z$/,'');
+  return `<span title="${esc(ts)}">${esc(s)}</span>`;
+}
+function copyText(txt,msg){
+  if(!txt){toast('没有可复制的内容');return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast(msg||'已复制')).catch(()=>fallbackCopy(txt,msg));
+  }else{fallbackCopy(txt,msg);}
+}
+function fallbackCopy(txt,msg){
+  const ta=document.createElement('textarea');
+  ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');toast(msg||'已复制');}catch(e){toast('复制失败，请手动全选复制');}
+  document.body.removeChild(ta);
+}
+function togglePwd(){
+  const p=$('pwd'), btn=document.querySelector('.pwd-toggle');
+  if(p.type==='password'){p.type='text';btn.textContent='隐藏';}
+  else{p.type='password';btn.textContent='显示';}
+}
+function toggleNav(){$('nav').classList.toggle('open');$('navBackdrop').classList.toggle('show');}
+function closeNav(){$('nav').classList.remove('open');$('navBackdrop').classList.remove('show');}
+
+async function api(path,opt={}){
+  opt.headers=Object.assign({'X-Admin-Session':SESSION},opt.headers||{});
+  if(opt.body&&typeof opt.body==='object'){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(opt.body);}
+  const r=await fetch(path,opt); const d=await r.json().catch(()=>({}));
+  if(r.status===401&&path!=='/admin/api/login'){logout();throw new Error('会话已过期，请重新登录');}
+  if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+  return d;
+}
+let toastTimer=null;
+function toast(t){
+  const el=$('toast');el.textContent=t;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
+function modal(html){$('modal').innerHTML=html;$('mask').classList.add('show');}
+function closeModal(){$('mask').classList.remove('show');}
+$('mask').onclick=e=>{if(e.target===$('mask'))closeModal();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('mask').classList.contains('show'))closeModal();});
+
+async function doLogin(){
+  const err=$('loginErr'), btn=$('loginBtn');
+  err.classList.remove('show');
+  if(!$('pwd').value.trim()){
+    err.textContent='请输入管理员口令';
+    err.classList.add('show');
+    $('pwd').focus();
+    return;
+  }
+  btn.disabled=true; btn.textContent='正在验证…';
+  try{
+    const d=await api('/admin/api/login',{method:'POST',body:{password:$('pwd').value}});
+    SESSION=d.token;$('login').style.display='none';$('app').style.display='block';show('overview');
+  }catch(e){
+    err.textContent='口令错误或登录失败，请检查后重试';
+    err.classList.add('show');
+    $('pwd').focus();
+  }finally{
+    btn.disabled=false; btn.textContent='进入工作台';
+  }
+}
+function logout(){
+  SESSION='';$('app').style.display='none';$('login').style.display='flex';
+  $('pwd').value='';$('loginErr').classList.remove('show');closeNav();
+}
+
+function updateNavCounts(ov){
+  if(!ov)return;
+  const p=(ov.status_counts||{}).pending||0;
+  const r=ov.pending_requests||0;
+  const np=$('nc_pending'), nr=$('nc_requests');
+  if(np){np.textContent=p;np.style.display=p>0?'inline-block':'none';}
+  if(nr){nr.textContent=r;nr.style.display=r>0?'inline-block':'none';}
+}
+function statusBadge(s){
+  const m={pending:['warn','待授权'],authorized:['ok','已授权'],suspended:['warn','已暂停'],revoked:['bad','已撤销'],expired:['muted','已过期']};
+  const [c,t]=m[s]||['muted',s];return `<span class="badge ${c}">${esc(t)}</span>`;
+}
+function eligBadge(){return '<span class="badge warn">开放 · 按需申请</span>';}
+function identityHtml(label){
+  return label?`<strong>${esc(label)}</strong>`:'<span class="unlabeled">未标记身份</span>';
+}
+
+async function show(v){
+  VIEW=v;closeNav();
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+  const main=$('main');main.innerHTML='<p class="sub">加载中…</p>';
+  try{
+    if(v==='overview')return await renderOverview(main);
+    const [d,ov]=await Promise.all([api('/admin/api/connections'),api('/admin/api/overview')]);
+    CACHE={d,ov};updateNavCounts(ov);
+    if(v==='connections')return renderConnections(main,d.connections.filter(c=>c.status!=='pending'));
+    if(v==='pending')return renderConnections(main,d.connections.filter(c=>c.status==='pending'));
+    if(v==='grants')return renderGrants(main,d.connections);
+    if(v==='requests')return await renderRequests(main);
+    if(v==='credentials')return renderCredentials(main,d.connections);
+    if(v==='audit')return await renderAudit(main);
+    if(v==='registry')return await renderRegistry(main);
+    if(v==='toolpack')return await renderToolpack(main);
+    if(v==='kb')return await renderKB(main);
+  }catch(e){main.innerHTML='<div class="note">'+esc(e.message)+'</div>';}
+}
+
+async function renderOverview(main){
+  const o=await api('/admin/api/overview');
+  updateNavCounts(o);
+  const sc=o.status_counts||{};
+  const pendingReq=o.pending_requests||0;
+  const pendingConn=sc.pending||0;
+  main.innerHTML=`
+  <div class="page-head">
+    <div>
+      <h2>概览</h2>
+      <p class="sub">身份由管理员人工确认，未授权连接仅可查询配对状态；签发凭证后 ${o.agents} Agent / 全部 ${o.registered_skills} 项 Skill / 全部 MCP 操作开放登记，调用任一 Skill 前须由客户端自助申请权限、管理员审批后生效。所有授权实时查库，不缓存。</p>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card clickable ${pendingReq>0?'accent-warn':''}" onclick="show('requests')">
+      <div class="card-top"><div class="k">待审权限申请</div><span class="card-ico ci-amber"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span></div>
+      <div class="v">${pendingReq}</div>
+      <div class="card-foot">${pendingReq>0?'点击前往审批 →':'当前无待审申请'}</div>
+    </div>
+    <div class="card clickable" onclick="STATE.connStatus='all';show('connections')">
+      <div class="card-top"><div class="k">连接总数</div><span class="card-ico ci-blue"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span></div>
+      <div class="v">${o.connections}</div>
+      <div class="card-foot">已授权 ${sc.authorized||0} · 异常 ${(sc.suspended||0)+(sc.revoked||0)}</div>
+    </div>
+    <div class="card clickable ${pendingConn>0?'accent-warn':''}" onclick="show('pending')">
+      <div class="card-top"><div class="k">待授权连接</div><span class="card-ico ci-amber"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span></div>
+      <div class="v">${pendingConn}</div>
+      <div class="card-foot">${pendingConn>0?'点击去签发凭证 →':'暂无待授权'}</div>
+    </div>
+    <div class="card clickable" onclick="STATE.connStatus='authorized';show('connections')">
+      <div class="card-top"><div class="k">已授权连接</div><span class="card-ico ci-green"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span></div>
+      <div class="v">${sc.authorized||0}</div>
+      <div class="card-foot">暂停 ${sc.suspended||0} · 撤销 ${sc.revoked||0}</div>
+    </div>
+    <div class="card clickable" onclick="show('audit')">
+      <div class="card-top"><div class="k">MCP 调用 / 拒绝</div><span class="card-ico ci-slate"><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span></div>
+      <div class="v">${o.mcp_calls} / ${o.denied_calls}</div>
+      <div class="card-foot">查看调用与异常日志 →</div>
+    </div>
+    <div class="card clickable" onclick="show('registry')">
+      <div class="card-top"><div class="k">Agent · 基线 Skill</div><span class="card-ico ci-indigo"><svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg></span></div>
+      <div class="v">${o.agents} · ${o.baseline_skills}</div>
+      <div class="card-foot">A–G 业务分组</div>
+    </div>
+    <div class="card clickable" onclick="show('registry')">
+      <div class="card-top"><div class="k">开放 Skill / 已登记</div><span class="card-ico ci-indigo"><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></div>
+      <div class="v">${o.available_skills} / ${o.registered_skills}</div>
+      <div class="card-foot">已实现 ${o.implemented_skills} 项 · 全部按需申请</div>
+    </div>
+    <div class="card clickable" onclick="show('toolpack')">
+      <div class="card-top"><div class="k">本地工具包</div><span class="card-ico ci-cyan"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span></div>
+      <div class="v">按需分发</div>
+      <div class="card-foot">查看安装包与下载记录 →</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h3>异地同事通道（免费加密隧道）</h3>
+      ${o.tunnel?'<span class="badge ok">已连通</span>':'<span class="badge muted">未启动</span>'}
+    </div>
+    ${o.tunnel ? `
+      <div class="note info" style="margin-top:0">
+        当前入口：<span class="mono">${esc(o.tunnel.mcp_url)}</span>
+        <button type="button" class="mini" style="margin-left:8px" onclick="copyText('${esc(o.tunnel.mcp_url)}','已复制入口地址')">复制地址</button>
+        <div style="margin-top:4px">仅转发 MCP 入口，管理台不对外；免费域名在隧道重连后会轮换，届时重新生成邀请即可。</div>
+      </div>
+      <div class="toolbar" style="margin-top:12px">
+        <input id="szName" placeholder="同事姓名（仅本机登记）" style="max-width:210px;flex:1">
+        <select id="szPlatform" title="同事电脑系统/位数，仅登记备注">
+          <option value="Windows 64 位">Windows 64 位</option>
+          <option value="Windows 32 位">Windows 32 位</option>
+          <option value="macOS (Apple/Intel)">macOS</option>
+          <option value="Linux 64 位">Linux 64 位</option>
+        </select>
+        <select id="szTtl" title="凭证有效期">
+          <option value="30">30 天</option>
+          <option value="90">90 天</option>
+          <option value="365">365 天</option>
+        </select>
+        <button type="button" class="primary" onclick="genSzConnect()">一键生成可用 MCP 连接（默认已授权）</button>
+        <button type="button" onclick="copyText($('szInvite').value,'已复制配置代码')">复制生成代码</button>
+      </div>
+      <div class="note" style="margin-top:8px">
+        默认已授权：填姓名点左侧按钮即完成身份确认与凭证签发，整段发同事的 AI 客户端执行、刷新即可用，无需再点审批。配置片段兼容 32/64 位系统；系统位数仅登记备注，便于按架构下发本地工具包。所有 Skill 首次调用仍需自助申请、由你后台审批。
+        <button type="button" class="mini" style="margin-left:8px" onclick="genSzInvite()">仅需配对邀请（走后台审批）</button>
+      </div>
+      <div id="szMeta" class="note info" style="display:none;margin-top:8px"></div>
+      <div class="field" style="margin-bottom:0">
+        <label for="szInvite">生成的 MCP 客户端配置代码（含独立凭证，仅发本人）</label>
+        <textarea id="szInvite" readonly placeholder="填姓名后点「一键生成可用 MCP 连接」，再复制整段发给同事的 AI 客户端" style="height:112px;font-family:ui-monospace,Consolas,monospace;font-size:12px"></textarea>
+      </div>`
+      : `<div class="note" style="margin-top:0">异地通道未启动。运行 <span class="cmd-pill">python tunnel.py</span> 后刷新本页。</div>`}
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h3>当前安全边界</h3><span class="badge warn">工程交付与验收实例</span></div>
+    <div class="note" style="margin:0">
+      <ul>
+        <li><b>网络隔离</b>：工作台仅运行于 <span class="mono">127.0.0.1</span> 本机回环，不开放公网。</li>
+        <li><b>防复制与即时撤权</b>：配对凭证与设备指纹绑定防复制；撤权或轮换后旧凭证立即失效。</li>
+        <li><b>核心资产留存本地</b>：提示词、脚本源码、知识库原件与 API 密钥均留在受控端，不通过 MCP 外泄。</li>
+        <li><b>生产使用须知</b>：生产启用需单独授权。</li>
+      </ul>
+    </div>
+  </div>`;
+}
+
+async function genSzConnect(){
+  const name=($('szName').value||'').trim();
+  if(!name){toast('请先填写同事姓名');$('szName').focus();return;}
+  const platform=$('szPlatform').value, ttl_days=Number($('szTtl').value||30);
+  try{
+    const d=await api('/admin/api/tunnel/connect',{method:'POST',body:{name,platform,ttl_days}});
+    $('szInvite').value=d.prefix+d.snippet;
+    const meta=$('szMeta');
+    meta.style.display='block';
+    meta.innerHTML='已直接签发 · <b>'+esc(d.name)+'</b> · '+esc(d.platform)+' · 有效期 '+d.ttl_days+' 天 · 指纹 <span class="mono">'+esc(d.fp_hash.slice(0,16))+'…</span> · 连接 <span class="mono">'+esc(d.connection_id)+'</span>';
+    toast('已生成可直接使用的 MCP 连接');
+  }catch(e){toast('生成失败：'+e.message);}
+}
+
+async function genSzInvite(){
+  const name=($('szName').value||'').trim();
+  if(!name){toast('请先填写同事姓名');$('szName').focus();return;}
+  try{
+    const d=await api('/admin/api/tunnel/invite',{method:'POST',body:{name}});
+    $('szInvite').value=d.prefix+d.snippet;
+    const meta=$('szMeta');
+    meta.style.display='block';
+    meta.innerHTML='仅配对邀请（待后台审批）· <b>'+esc(d.name)+'</b> · 指纹 <span class="mono">'+esc(d.fp_hash.slice(0,16))+'…</span>';
+    toast('已生成，指纹 '+d.fp_hash.slice(0,12)+'…');
+  }catch(e){toast('生成失败：'+e.message);}
+}
+
+function connRows(list){
+  if(!list.length)return '<tr><td colspan="7"><div class="empty-state">暂无匹配的连接记录</div></td></tr>';
+  return list.map(c=>`<tr>
+    <td class="mono nowrap">${esc(c.id)}</td>
+    <td>
+      ${identityHtml(c.identity_label)}
+      <div class="cell-sub">${esc(c.client_name)}${c.client_version?' '+esc(c.client_version):''}</div>
+    </td>
+    <td class="mono nowrap">${esc(c.device_fp)}</td>
+    <td class="nowrap">${statusBadge(c.status)}</td>
+    <td class="mono nowrap">${fmtTime(c.last_seen_at)}</td>
+    <td class="nowrap">${(c.grants||[]).length} 项</td>
+    <td class="nowrap"><div class="actions">
+      <button type="button" class="mini" onclick="openIdentify('${c.id}')">身份标记</button>
+      ${c.status==='pending'?`<button type="button" class="mini primary" onclick="openIssue('${c.id}')">确认并签发凭证</button>`:''}
+      ${c.status==='authorized'?`<button type="button" class="mini" onclick="openGrants('${c.id}')">权限</button><button type="button" class="mini" onclick="confirmStatus('${c.id}','suspended','暂停')">暂停</button>`:''}
+      ${c.status==='suspended'?`<button type="button" class="mini primary" onclick="confirmStatus('${c.id}','authorized','恢复')">恢复</button>`:''}
+      ${c.status!=='revoked'?`<button type="button" class="mini danger" onclick="confirmStatus('${c.id}','revoked','撤销')">撤销</button>`:''}
+    </div></td></tr>`).join('');
+}
+
+function renderConnections(main,list){
+  const isP=VIEW==='pending';
+  CACHE.connList=list;
+  main.innerHTML=`
+  <div class="page-head">
+    <div>
+      <h2>${isP?'待授权连接':'MCP 连接列表'}</h2>
+      <p class="sub">${isP?'首次连接进入待授权，须由管理员人工识别使用者身份并签发独立凭证；未授权前不可调用业务工具。':'单独控制每位使用者的授权、暂停、恢复与撤销，互不影响。'}</p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="toolbar">
+      <input class="search-input" id="connSearch" value="${esc(STATE.connQ)}" placeholder="搜索连接 ID / 使用者 / 客户端 / 指纹…" oninput="STATE.connQ=this.value;paintConnResults()">
+      ${isP?'':`<select onchange="STATE.connStatus=this.value;paintConnResults()">
+        <option value="all" ${STATE.connStatus==='all'?'selected':''}>全部状态 (${list.length})</option>
+        <option value="authorized" ${STATE.connStatus==='authorized'?'selected':''}>已授权</option>
+        <option value="suspended" ${STATE.connStatus==='suspended'?'selected':''}>已暂停</option>
+        <option value="revoked" ${STATE.connStatus==='revoked'?'selected':''}>已撤销</option>
+      </select>`}
+      <span class="cell-sub" id="connCount" style="margin:0 0 0 auto"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>连接 ID</th><th>使用者 / 客户端</th><th>设备指纹</th><th>状态</th><th>最后在线(UTC)</th><th>授权项</th><th>操作</th></tr></thead>
+        <tbody id="connBody"></tbody>
+      </table>
+    </div>
+  </div>`;
+  paintConnResults();
+}
+function paintConnResults(){
+  const list=CACHE.connList||[], isP=VIEW==='pending';
+  const q=STATE.connQ.trim().toLowerCase();
+  const st=isP?'all':STATE.connStatus;
+  const filtered=list.filter(c=>{
+    if(st!=='all'&&c.status!==st)return false;
+    if(!q)return true;
+    return [c.id,c.identity_label,c.client_name,c.device_fp].some(x=>String(x||'').toLowerCase().includes(q));
+  });
+  $('connCount').textContent=`显示 ${filtered.length} / ${list.length} 条`;
+  $('connBody').innerHTML=connRows(filtered);
+}
+
+function openIdentify(id){
+  const c=CACHE.d.connections.find(x=>x.id===id);
+  modal(`<div class="modal-head"><h3>标记使用者身份</h3><button type="button" class="mini ghost" onclick="closeModal()">✕</button></div>
+  <div class="field"><label>真实姓名 / 工号（管理员人工确认）</label><input id="f_label" value="${esc(c.identity_label||'')}" placeholder="例如：张三 / 客服组"></div>
+  <div class="field"><label>备注</label><input id="f_note" value="${esc(c.note||'')}" placeholder="可选备注信息"></div>
+  <div class="note">设备指纹与客户端显示名称仅作为连接识别线索，不作为真实员工身份依据。</div>
+  <div class="modal-foot">
+    <button type="button" onclick="closeModal()">取消</button>
+    <button type="button" class="primary" onclick="saveIdentify('${id}')">保存</button>
+  </div>`);
+}
+async function saveIdentify(id){
+  try{
+    await api('/admin/api/connections/'+id+'/identify',{method:'POST',body:{identity_label:$('f_label').value,note:$('f_note').value}});
+    closeModal();toast('已保存身份信息');show(VIEW);
+  }catch(e){toast('保存失败：'+e.message);}
+}
+
+function openIssue(id){
+  const c=CACHE.d.connections.find(x=>x.id===id);
+  modal(`<div class="modal-head"><h3>确认身份并签发独立凭证</h3><button type="button" class="mini ghost" onclick="closeModal()">✕</button></div>
+  <div class="field"><label>使用者身份（必填，由管理员确认）</label><input id="f_label" value="${esc(c.identity_label||'')}" placeholder="例如：张三 / 客服组"></div>
+  <div class="field"><label>有效期（天，0 = 不过期）</label><input id="f_ttl" type="number" min="0" value="30"></div>
+  <div class="note">签发后需把凭证线下交给对应使用者，写入其 AI 客户端的 MCP 配置文件中 <span class="mono">env.MCPHUB_CLIENT_TOKEN</span>。凭证仅显示一次，服务端只存哈希。</div>
+  <div class="modal-foot">
+    <button type="button" onclick="closeModal()">取消</button>
+    <button type="button" class="primary" onclick="doIssue('${id}')">签发凭证</button>
+  </div>`);
+}
+async function doIssue(id){
+  try{
+    const d=await api('/admin/api/connections/'+id+'/issue',{method:'POST',body:{identity_label:$('f_label').value,ttl_days:Number($('f_ttl').value||30)}});
+    modal(`<div class="modal-head"><h3>凭证已签发（仅显示一次）</h3><button type="button" class="mini ghost" onclick="closeModal()">✕</button></div>
+    <p class="sub">使用者：<b>${esc(d.connection.identity_label)}</b></p>
+    <div class="token-box">${esc(d.token)}</div>
+    <div class="note">复制上面的凭证交给对应同事；签发后连接即处于已授权状态，敏感权限由客户端自助申请，你在「权限申请」审批，也可在「权限分配」单独停用某项。</div>
+    <div class="modal-foot">
+      <button type="button" onclick="copyText('${esc(d.token)}','已复制凭证')">复制凭证</button>
+      <button type="button" onclick="closeModal();show(VIEW)">关闭</button>
+      <button type="button" class="primary" onclick="closeModal();show('requests')">查看权限申请</button>
+    </div>`);
+    toast('凭证已签发');
+  }catch(e){toast('签发失败：'+e.message);}
+}
+
+function confirmStatus(id,status,label){
+  modal(`<div class="modal-head"><h3>确认${esc(label)}连接</h3><button type="button" class="mini ghost" onclick="closeModal()">✕</button></div>
+  <p style="margin:0 0 10px">确认将连接 <span class="mono">${esc(id)}</span> 设为「<b>${esc(label)}</b>」？</p>
+  ${status==='revoked'?'<div class="note">撤销后该连接的旧凭证将<b>立即失效</b>，且无法恢复使用。</div>':''}
+  <div class="modal-foot">
+    <button type="button" onclick="closeModal()">取消</button>
+    <button type="button" class="${status==='revoked'?'danger':'primary'}" onclick="act('${id}','${status}')">确认${esc(label)}</button>
+  </div>`);
+}
+async function act(id,status){
+  try{
+    await api('/admin/api/connections/'+id+'/status',{method:'POST',body:{status}});
+    closeModal();toast('连接状态已更新');show(VIEW);
+  }catch(e){toast('操作失败：'+e.message);}
+}
+
+async function renderGrants(main,list){
+  const auth=list.filter(c=>c.status==='authorized'||c.status==='suspended'||c.status==='pending');
+  main.innerHTML=`
+  <div class="page-head">
+    <div>
+      <h2>权限分配</h2>
+      <p class="sub">默认全开放：签发凭证后所有 Agent、全部登记 Skill 与全部 MCP 操作均开放。可在此针对单个连接显式停用某项（deny 覆盖通配 allow），互不影响其他用户；额外权限走「权限申请」审批。</p>
+    </div>
+  </div>
+  <div class="section">
+    ${auth.length?`
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>连接 / 使用者</th><th>状态</th><th>已授权项</th><th>操作</th></tr></thead>
+          <tbody>
+            ${auth.map(c=>`<tr>
+              <td><div class="mono">${esc(c.id)}</div><div class="cell-sub">${identityHtml(c.identity_label)}</div></td>
+              <td class="nowrap">${statusBadge(c.status)}</td>
+              <td class="nowrap">${(c.grants||[]).length} 项</td>
+              <td class="nowrap"><button type="button" class="mini primary" onclick="openGrants('${c.id}')">配置权限</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `:`<div class="empty-state">
+      <p>当前没有处于「已授权 / 已暂停 / 待授权」状态的连接，因此无可配置项。</p>
+      <button type="button" class="mini" onclick="show('connections')">查看 MCP 连接列表</button>
+    </div>`}
+  </div>`;
+}
+
+async function openGrants(id){
+  const [c,reg]=await Promise.all([api('/admin/api/connections'),api('/admin/api/registry')]);
+  const conn=c.connections.find(x=>x.id===id);
+  const g=new Set((conn.grants||[]).map(x=>x.subject_type+':'+x.subject_id));
+  const actions=reg.mcp_tools.filter(t=>t.name!=='who_am_i'&&t.name!=='pair_status').map(t=>t.name);
+  const chip=(type,val,label)=>`<span class="chip ${g.has(type+':'+val)?'on':''}" data-t="${type}" data-v="${esc(val)}" onclick="this.classList.toggle('on')">${esc(label)}</span>`;
+  modal(`<div class="modal-head"><h3>权限分配 · ${esc(conn.identity_label||conn.id)}</h3><button type="button" class="mini ghost" onclick="closeModal()">✕</button></div>
+  <div class="grant-group">
+    <div class="grant-group-head"><h4>操作级权限（MCP 工具）</h4><div><button type="button" class="mini ghost" onclick="toggleGroup(this,true)">全选</button><button type="button" class="mini ghost" onclick="toggleGroup(this,false)">清空</button></div></div>
+    <div class="chips">${actions.map(a=>chip('action',a,a)).join('')}</div>
+  </div>
+  <div class="grant-group">
+    <div class="grant-group-head"><h4>Agent 权限</h4><div><button type="button" class="mini ghost" onclick="toggleGroup(this,true)">全选</button><button type="button" class="mini ghost" onclick="toggleGroup(this,false)">清空</button></div></div>
+    <div class="chips">${reg.agents.map(a=>chip('agent',a.id,a.id+' '+a.name)).join('')}</div>
+  </div>
+  <div class="grant-group">
+    <div class="grant-group-head"><h4>Skill / Workflow 权限（仅可选可运行项）</h4><div><button type="button" class="mini ghost" onclick="toggleGroup(this,true)">全选</button><button type="button" class="mini ghost" onclick="toggleGroup(this,false)">清空</button></div></div>
+    <div class="chips">${reg.skills.filter(s=>s.eligibility.startsWith('available')).map(s=>chip('skill',s.workflow_id,s.workflow_id+' ('+s.skill_name+')')).join('')}</div>
+  </div>
+  <div class="note">修改后立即生效（<span class="mono">permission_epoch</span> 递增），不缓存授权。</div>
+  <div class="modal-foot">
+    <button type="button" onclick="closeModal()">取消</button>
+    <button type="button" class="primary" onclick="saveGrants('${id}')">保存权限</button>
+  </div>`);
+}
+function toggleGroup(btn,on){
+  btn.closest('.grant-group').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',on));
+}
+async function saveGrants(id){
+  try{
+    const want=new Set([...$('modal').querySelectorAll('.chip.on')].map(x=>x.dataset.t+':'+x.dataset.v));
+    const cur=await api('/admin/api/connections/'+id+'/grants');
+    for(const g of cur.grants){const k=g.subject_type+':'+g.subject_id;if(!want.has(k))await api('/admin/api/connections/'+id+'/grants/'+encodeURIComponent(g.subject_type)+'/'+encodeURIComponent(g.subject_id),{method:'DELETE'});}
+    for(const k of want){const [t,...rest]=k.split(':');const v=rest.join(':');
+      if(!cur.grants.some(g=>g.subject_type===t&&g.subject_id===v))await api('/admin/api/connections/'+id+'/grants',{method:'POST',body:{subject_type:t,subject_id:v}});}
+    closeModal();toast('权限已保存并即时生效');show(VIEW);
+  }catch(e){toast('保存失败：'+e.message);}
+}
+
+function reqBadge(s){
+  const m={pending:['warn','待审批'],approved:['ok','已批准'],denied:['bad','已拒绝'],rejected:['muted','已驳回']};
+  const [c,t]=m[s]||['muted',s];return `<span class="badge ${c}">${esc(t)}</span>`;
+}
+async function renderRequests(main){
+  const d=await api('/admin/api/requests');
+  CACHE.reqs=d.requests||[];
+  paintRequests(main);
+}
+function paintRequests(main){
+  const list=CACHE.reqs||[];
+  const filtered=list.filter(r=>STATE.reqStatus==='all'||r.status===STATE.reqStatus);
+  main.innerHTML=`
+  <div class="page-head">
+    <div>
+      <h2>权限申请</h2>
+      <p class="sub">客户端通过 <span class="mono">request_permission</span> 自助提交；批准 / 拒绝即时生效并递增权限代次。Agent / Skill / 操作默认全开放，此页主要处理 owner-only 等敏感 scope 与单独停用后的复申请。</p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="toolbar">
+      <select onchange="STATE.reqStatus=this.value;paintRequests($('main'))">
+        <option value="all" ${STATE.reqStatus==='all'?'selected':''}>全部申请 (${list.length})</option>
+        <option value="pending" ${STATE.reqStatus==='pending'?'selected':''}>待审批 (${list.filter(r=>r.status==='pending').length})</option>
+        <option value="approved" ${STATE.reqStatus==='approved'?'selected':''}>已批准</option>
+        <option value="denied" ${STATE.reqStatus==='denied'?'selected':''}>已拒绝</option>
+        <option value="rejected" ${STATE.reqStatus==='rejected'?'selected':''}>已驳回</option>
+      </select>
+      <span class="cell-sub" style="margin:0 0 0 auto">显示 ${filtered.length} / ${list.length} 条</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>申请 ID</th><th>使用者 / 连接</th><th>类型 : 对象</th><th>申请理由</th><th>状态</th><th>时间(UTC)</th><th>操作 / 审批记录</th></tr></thead>
+        <tbody>
+        ${filtered.length?filtered.map(r=>`<tr>
+          <td class="mono nowrap">${esc(r.id)}</td>
+          <td>${identityHtml(r.identity_label)}<div class="cell-sub mono">${esc(r.connection_id)}</div></td>
+          <td class="mono nowrap">${esc(r.subject_type)} : ${esc(r.subject_id)}</td>
+          <td style="min-width:160px;max-width:300px">${esc(r.reason||'-')}</td>
+          <td class="nowrap">${reqBadge(r.status)}</td>
+          <td class="mono nowrap">${fmtTime(r.created_at)}</td>
+          <td class="nowrap">${r.status==='pending'?`<div class="actions">
+            <button type="button" class="mini primary" onclick="openDecideModal('${r.id}','approve','批准')">批准</button>
+            <button type="button" class="mini danger" onclick="openDecideModal('${r.id}','deny','拒绝')">拒绝</button>
+            <button type="button" class="mini" onclick="openDecideModal('${r.id}','reject','驳回')">驳回</button>
+          </div>`:`<span class="cell-sub">${esc(r.decision_note||r.decided_by||'-')}</span>`}</td>
+        </tr>`).join(''):'<tr><td colspan="7"><div class="empty-state">暂无权限申请记录</div></td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+function openDecideModal(id,decision,label){
+  modal(`<div class="modal-head"><h3>${esc(label)}权限申请</h3><button type="button" class="mini ghost" onclick="closeModal()">✕</button></div>
+  <p style="margin:0 0 12px">申请 ID：<span class="mono">${esc(id)}</span></p>
+  <div class="field"><label>审批备注（可选）</label><input id="f_dnote" placeholder="填写审批说明或原因（可留空）"></div>
+  <div class="modal-foot">
+    <button type="button" onclick="closeModal()">取消</button>
+    <button type="button" class="${decision==='deny'?'danger':'primary'}" onclick="decideReq('${id}','${decision}')">确认${esc(label)}</button>
+  </div>`);
+}
+async function decideReq(id,decision){
+  try{
+    await api('/admin/api/requests/'+id+'/decide',{method:'POST',body:{decision,note:$('f_dnote').value}});
+    closeModal();toast('审批已提交并即时生效');show('requests');
+  }catch(e){toast('审批失败：'+e.message);}
+}
+
+function renderCredentials(main,list){
+  const rows=list.filter(c=>c.status!=='pending');
+  main.innerHTML=`
+  <div class="page-head">
+    <div>
+      <h2>凭证状态与过期管理</h2>
+      <p class="sub">服务端只存凭证哈希；每次调用实时校验状态、设备指纹与过期时间。设备指纹不一致记为 <span class="mono">clone_denied</span> 并留证。</p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>连接 / 身份</th><th>状态</th><th>过期时间(UTC)</th><th>失败次数</th><th>权限代次</th><th>操作</th></tr></thead>
+        <tbody>
+        ${rows.length?rows.map(c=>`<tr>
+          <td><div class="mono">${esc(c.id)}</div><div class="cell-sub">${identityHtml(c.identity_label)} · <span class="mono">${esc(c.device_fp)}</span></div></td>
+          <td class="nowrap">${statusBadge(c.status)}</td>
+          <td class="mono nowrap">${c.expires_at?fmtTime(c.expires_at):'不过期'}</td>
+          <td class="nowrap">${c.fail_count}</td>
+          <td class="nowrap">${c.permission_epoch}</td>
+          <td class="nowrap"><div class="actions">
+            <button type="button" class="mini" onclick="confirmRotate('${c.id}')">轮换凭证</button>
+            ${c.status==='authorized'?`<button type="button" class="mini danger" onclick="confirmStatus('${c.id}','revoked','撤销')">撤销</button>`:''}
+          </div></td>
+        </tr>`).join(''):'<tr><td colspan="6"><div class="empty-state">暂无已签发凭证的连接</div></td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+function confirmRotate(id){
+  modal(`<div class="modal-head"><h3>确认轮换凭证</h3><button type="button" class="mini ghost" onclick="closeModal()">✕</button></div>
+  <p style="margin:0 0 10px">轮换后连接 <span class="mono">${esc(id)}</span> 的旧凭证将<b>立即失效</b>，需把新凭证重新交给使用者。</p>
+  <div class="modal-foot">
+    <button type="button" onclick="closeModal()">取消</button>
+    <button type="button" class="primary" onclick="doRotate('${id}')">确认轮换</button>
+  </div>`);
+}
+async function doRotate(id){
+  try{
+    const d=await api('/admin/api/connections/'+id+'/rotate',{method:'POST',body:{ttl_days:30}});
+    modal(`<div class="modal-head"><h3>新凭证（仅显示一次）</h3><button type="button" class="mini ghost" onclick="closeModal()">✕</button></div>
+    <div class="token-box">${esc(d.token)}</div>
+    <div class="modal-foot">
+      <button type="button" onclick="copyText('${esc(d.token)}','已复制新凭证')">复制凭证</button>
+      <button type="button" class="primary" onclick="closeModal();show(VIEW)">完成</button>
+    </div>`);
+  }catch(e){toast('轮换失败：'+e.message);}
+}
+
+async function renderAudit(main){
+  const d=await api('/admin/api/audit?limit=150');
+  CACHE.audit=d.audit||[];
+  STATE.auditPage=1;
+  const all=CACHE.audit, oc=STATE.auditOutcome;
+  main.innerHTML=`
+  <div class="page-head">
+    <div>
+      <h2>调用记录与异常日志</h2>
+      <p class="sub">含配对请求、凭证校验、MCP 调用、拒绝与克隆告警（最新 150 条）。</p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="toolbar">
+      <input class="search-input" value="${esc(STATE.auditQ)}" placeholder="搜索使用者 / 连接 ID / 事件 / 详情…" oninput="STATE.auditQ=this.value;STATE.auditPage=1;paintAuditResults()">
+      <select onchange="STATE.auditOutcome=this.value;STATE.auditPage=1;paintAuditResults()">
+        <option value="all" ${oc==='all'?'selected':''}>全部结果 (${all.length})</option>
+        <option value="ok" ${oc==='ok'?'selected':''}>ok</option>
+        <option value="denied" ${oc==='denied'?'selected':''}>denied</option>
+        <option value="clone_denied" ${oc==='clone_denied'?'selected':''}>clone_denied</option>
+        <option value="other" ${oc==='other'?'selected':''}>其他状态</option>
+      </select>
+      <span class="cell-sub" id="auditCount" style="margin:0 0 0 auto"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间(UTC)</th><th>连接 / 身份</th><th>事件</th><th>结果</th><th>详情</th></tr></thead>
+        <tbody id="auditBody"></tbody>
+      </table>
+    </div>
+    <div id="auditPager"></div>
+  </div>`;
+  paintAuditResults();
+}
+function paintAuditResults(){
+  const all=CACHE.audit||[];
+  const q=STATE.auditQ.trim().toLowerCase();
+  const oc=STATE.auditOutcome;
+  const filtered=all.filter(a=>{
+    if(oc==='other'){if(a.outcome==='ok'||a.outcome==='denied'||a.outcome==='clone_denied')return false;}
+    else if(oc!=='all'&&a.outcome!==oc)return false;
+    if(!q)return true;
+    return [a.actor,a.connection_id,a.kind,a.outcome,JSON.stringify(a.detail)].some(x=>String(x||'').toLowerCase().includes(q));
+  });
+  const perPage=30;
+  const pages=Math.max(1,Math.ceil(filtered.length/perPage));
+  if(STATE.auditPage>pages)STATE.auditPage=pages;
+  const slice=filtered.slice((STATE.auditPage-1)*perPage,STATE.auditPage*perPage);
+  $('auditCount').textContent=`匹配 ${filtered.length} / ${all.length} 条`;
+  $('auditBody').innerHTML=slice.length?slice.map(a=>`<tr>
+    <td class="mono nowrap">${fmtTime(a.ts)}</td>
+    <td><div>${esc(a.actor||'-')}</div><div class="cell-sub mono">${esc(a.connection_id||'-')}</div></td>
+    <td class="mono nowrap">${esc(a.kind)}</td>
+    <td class="nowrap"><span class="badge ${a.outcome==='ok'?'ok':a.outcome==='denied'||a.outcome==='clone_denied'?'bad':'warn'}">${esc(a.outcome)}</span></td>
+    <td><div class="json-cell">${esc(JSON.stringify(a.detail))}</div></td>
+  </tr>`).join(''):'<tr><td colspan="5"><div class="empty-state">暂无匹配日志</div></td></tr>';
+  $('auditPager').innerHTML=pages>1?`<div class="pager">
+    <span>第 ${STATE.auditPage} / ${pages} 页（每页 ${perPage} 条）</span>
+    <div class="pager-btns">
+      <button type="button" class="mini" ${STATE.auditPage<=1?'disabled':''} onclick="STATE.auditPage--;paintAuditResults()">上一页</button>
+      <button type="button" class="mini" ${STATE.auditPage>=pages?'disabled':''} onclick="STATE.auditPage++;paintAuditResults()">下一页</button>
+    </div>
+  </div>`:'';
+}
+
+async function renderRegistry(main){
+  const r=await api('/admin/api/registry');
+  CACHE.reg=r;
+  main.innerHTML=`
+  <div class="page-head">
+    <div>
+      <h2>能力目录</h2>
+      <p class="sub">${r.agents.length} Agent / 27 基线 Skill，加上新增 ${r.actual_skills_dir_added.length} 项，共 ${r.skills.length} 项全部开放登记，且全部需按需申请权限（<span class="mono">request_permission</span> → 管理员批准）。其中 ${r.skills.filter(s=>s.implemented).length} 项受控端已有实现，批准后可直接运行；其余 ${r.skills.filter(s=>!s.implemented).length} 项批准后如实返回 <span class="mono">handler_unavailable</span>。</p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-head"><h3>Agent 分组</h3></div>
+    <div class="agent-grid">
+      ${r.agents.map(a=>`<div class="agent-tile">
+        <div class="a-top"><span class="a-id">Agent ${esc(a.id)}</span><span class="badge info">${a.skills} 基线</span></div>
+        <div class="a-name">${esc(a.name)}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-head"><h3>Skill 清单（${r.skills.length}）</h3></div>
+    <div class="toolbar">
+      <input class="search-input" value="${esc(STATE.regQ)}" placeholder="搜索 Skill / Workflow ID / 工具 / 说明…" oninput="STATE.regQ=this.value;paintRegistryResults()">
+      <select onchange="STATE.regAgent=this.value;paintRegistryResults()">
+        <option value="all" ${STATE.regAgent==='all'?'selected':''}>全部 Agent</option>
+        ${r.agents.map(a=>`<option value="${esc(a.id)}" ${STATE.regAgent===a.id?'selected':''}>${esc(a.id)} · ${esc(a.name)}</option>`).join('')}
+      </select>
+      <select onchange="STATE.regImpl=this.value;paintRegistryResults()">
+        <option value="all" ${STATE.regImpl==='all'?'selected':''}>全部实现状态</option>
+        <option value="yes" ${STATE.regImpl==='yes'?'selected':''}>已实现</option>
+        <option value="no" ${STATE.regImpl==='no'?'selected':''}>待实现</option>
+      </select>
+      <span class="cell-sub" id="regCount" style="margin:0 0 0 auto"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Agent</th><th>Skill</th><th>Workflow ID</th><th>模式</th><th>资格</th><th>受控端实现</th><th>所需本地工具</th><th>说明</th></tr></thead>
+        <tbody id="regBody"></tbody>
+      </table>
+    </div>
+  </div>`;
+  paintRegistryResults();
+}
+function paintRegistryResults(){
+  const r=CACHE.reg;
+  const q=STATE.regQ.trim().toLowerCase();
+  const filtered=r.skills.filter(s=>{
+    if(STATE.regAgent!=='all'&&s.agent_id!==STATE.regAgent)return false;
+    if(STATE.regImpl==='yes'&&!s.implemented)return false;
+    if(STATE.regImpl==='no'&&s.implemented)return false;
+    if(!q)return true;
+    return [s.skill_name,s.workflow_id,s.reason,(s.required_tools||[]).join(' ')].some(x=>String(x||'').toLowerCase().includes(q));
+  });
+  $('regCount').textContent=`显示 ${filtered.length} / ${r.skills.length} 项`;
+  $('regBody').innerHTML=filtered.length?filtered.map(s=>`<tr>
+    <td class="nowrap"><b>${esc(s.agent_id)}</b></td>
+    <td class="nowrap"><b>${esc(s.skill_name)}</b>${s.baseline?'':' <span class="badge warn">新增</span>'}</td>
+    <td class="mono nowrap">${esc(s.workflow_id)}</td>
+    <td class="nowrap">${esc(s.mode)}</td>
+    <td class="nowrap">${eligBadge(s.eligibility)}</td>
+    <td class="nowrap">${s.implemented?'<span class="badge ok">已实现</span>':'<span class="badge muted">待实现</span>'}</td>
+    <td class="mono" style="min-width:120px">${esc((s.required_tools||[]).join(', ')||'-')}</td>
+    <td class="cell-sub" style="min-width:200px;max-width:340px;margin:0">${esc(s.reason)}</td>
+  </tr>`).join(''):'<tr><td colspan="8"><div class="empty-state">暂无匹配的 Skill</div></td></tr>';
+}
+
+async function renderToolpack(main){
+  const d=await api('/admin/api/toolpack');
+  const mb=n=>(n/1024/1024).toFixed(2)+' MB';
+  main.innerHTML=`
+  <div class="page-head">
+    <div>
+      <h2>本地工具包</h2>
+      <p class="sub">高频本地工具安装包已内置在 Hub，授权客户端在用时发现本地缺失可直接下载安装（MCP 工具 <span class="mono">list_tool_packages / fetch_tool_package</span>，或 <span class="mono">GET ${esc(d.base_url)}/&lt;file&gt;</span>，需 Bearer 凭证 + 设备指纹）。包内不含任何个人凭证或授权态。</p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-head"><h3>内置工具包</h3></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>工具包</th><th>版本</th><th>大小</th><th>适用平台</th><th>SHA256</th><th>安装命令</th><th>用途</th></tr></thead>
+        <tbody>
+        ${(d.packages||[]).map(p=>`<tr>
+          <td class="nowrap"><b>${esc(p.name)}</b><div class="cell-sub mono">${esc(p.file)}</div></td>
+          <td class="nowrap">${esc(p.version)}</td>
+          <td class="nowrap">${mb(p.size_bytes)}</td>
+          <td class="nowrap">${esc((p.platforms||[]).join(' / '))}</td>
+          <td class="mono nowrap">
+            ${esc((p.sha256||'').slice(0,16))}…
+            <button type="button" class="mini ghost" onclick="copyText('${esc(p.sha256||'')}','已复制完整 SHA256')">复制</button>
+          </td>
+          <td style="min-width:220px">
+            <div class="mono">${esc(p.install_command)}</div>
+            <div class="cell-sub mono">${esc(p.verify_command)}</div>
+          </td>
+          <td style="min-width:200px">
+            <div>${esc((p.required_by||[]).join('；'))}</div>
+            <div class="cell-sub">${esc(p.notes)}</div>
+          </td>
+        </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-head"><h3>最近下载记录</h3></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间(UTC)</th><th>使用者</th><th>文件</th><th>SHA256</th></tr></thead>
+        <tbody>
+        ${(d.downloads||[]).length?(d.downloads||[]).map(a=>`<tr>
+          <td class="mono nowrap">${fmtTime(a.ts)}</td>
+          <td class="nowrap">${esc(a.actor)}</td>
+          <td class="mono nowrap">${esc((a.detail||{}).file||'')}</td>
+          <td class="mono nowrap">${esc(((a.detail||{}).sha256||'').slice(0,16))}…</td>
+        </tr>`).join(''):'<tr><td colspan="4"><div class="empty-state">暂无下载记录</div></td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+async function renderKB(main){
+  const general=await api('/admin/api/kb?collection=general');
+  const block=(d)=>`<div class="section">
+    <div class="section-head"><h3>${esc(d.name)} · <span class="mono">collection=${esc(d.collection)}</span></h3><span class="badge info">${(d.docs||[]).length} 条</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>标题</th><th>内容</th><th>出处</th><th>权限</th></tr></thead>
+        <tbody>
+        ${(d.docs||[]).length?(d.docs||[]).map(x=>`<tr>
+          <td class="mono nowrap">${esc(x.id)}</td>
+          <td style="min-width:120px;font-weight:600">${esc(x.title)}</td>
+          <td style="min-width:260px;max-width:540px;line-height:1.55">${esc(x.content)}</td>
+          <td class="mono nowrap">${esc(x.source)}</td>
+          <td class="nowrap">${x.owner_only?'<span class="badge bad">owner-only</span>':'<span class="badge ok">授权可读</span>'}</td>
+        </tr>`).join(''):'<tr><td colspan="5"><div class="empty-state">暂无知识条目</div></td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+  main.innerHTML=`
+  <div class="page-head">
+    <div>
+      <h2>受控知识库</h2>
+      <p class="sub">原件留在受控端；M3 检索只返回必要片段与出处，不返回整份文档、原件路径或索引库。</p>
+    </div>
+  </div>
+  ${block(general)}
+  <div class="section">
+    <div class="section-head"><h3>录入审核后知识条目</h3></div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="kb_col">Collection</label>
+        <select id="kb_col"><option value="general">general（通用知识）</option></select>
+      </div>
+      <div class="field">
+        <label for="kb_source">出处</label>
+        <input id="kb_source" value="管理员审核录入">
+      </div>
+    </div>
+    <div class="field">
+      <label for="kb_title">标题</label>
+      <input id="kb_title" placeholder="例如：售后退款时效说明">
+    </div>
+    <div class="field">
+      <label for="kb_content">内容（≤800 字） <span id="kb_len" class="cell-sub" style="margin-left:6px">0 / 800</span></label>
+      <textarea id="kb_content" maxlength="800" placeholder="输入经审核的知识正文片段…" oninput="$('kb_len').textContent=this.value.length+' / 800'"></textarea>
+    </div>
+    <label class="check-row"><input type="checkbox" id="kb_owner"> owner-only（非 owner 直接拒绝）</label>
+    <div style="margin-top:14px"><button type="button" class="primary" onclick="addKB()">审核并录入</button></div>
+  </div>`;
+}
+async function addKB(){
+  const title=($('kb_title').value||'').trim(), content=($('kb_content').value||'').trim();
+  if(!title||!content){toast('请填写标题和内容');return;}
+  try{
+    await api('/admin/api/kb',{method:'POST',body:{collection:$('kb_col').value,title,content,source:$('kb_source').value,owner_only:$('kb_owner').checked}});
+    toast('已审核并录入');show('kb');
+  }catch(e){toast('录入失败：'+e.message);}
+}
+</script>
+</body>
+</html>
