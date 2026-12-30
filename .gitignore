@@ -1,4 +1,4 @@
-datadata/
+data/
 logs/
 toolpack/*.zip
 toolpack/manifest.json
@@ -6,9 +6,3 @@ toolpack/manifest.json
 __pycache__/
 .venv/
 .DS_Store
-/
-__pycache__/
-*.pyc
-logs/
-*.log
-.env
