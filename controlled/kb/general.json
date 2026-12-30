@@ -1,0 +1,18 @@
+{
+  "collection": "general",
+  "name": "General Knowledge (Example)",
+  "docs": [
+    {
+      "id": "kb-001",
+      "title": "Permission workflow",
+      "content": "Every capability is registered as available_by_request. Call request_permission before run_workflow and wait for administrator approval in the workbench.",
+      "source": "docs/ARCHITECTURE.md"
+    },
+    {
+      "id": "kb-002",
+      "title": "Credential and device binding",
+      "content": "Each connection has an independent device fingerprint and credential. Copied configuration files are rejected with credential_device_mismatch and logged as clone_denied.",
+      "source": "docs/ARCHITECTURE.md"
+    }
+  ]
+}
